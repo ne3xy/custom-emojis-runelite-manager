@@ -1,6 +1,7 @@
 import 'dotenv/config'
 import { Client, GatewayIntentBits, MessageFlags, REST, Routes } from "discord.js";
 import { command as addCommand, execute as add, autocomplete as addAutocomplete } from "./command/add.ts"
+import { DuplicateEmojiError } from "./service/github.ts";
 
 const client = new Client({
     intents: [GatewayIntentBits.Guilds]
@@ -22,7 +23,7 @@ client.on("interactionCreate", async interaction => {
                 await add(interaction).catch(err => {
                     console.error(err);
                     interaction.followUp({
-                        content: `❌ ${typeof err === "string" ? err : "Failed to add emoji."}`,
+                        content: `❌ ${err instanceof DuplicateEmojiError ? err.message : "Failed to add emoji."}`,
                         flags: MessageFlags.Ephemeral 
                     });
                 });
